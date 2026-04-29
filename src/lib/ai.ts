@@ -29,6 +29,7 @@ export interface ToolCall {
 export interface ToolExecutor {
   getCanvasElements: () => ElementSummary[]
   deleteElements: (ids: string[]) => { deleted: string[], notFound: string[] }
+  createElements?: (elements: Record<string, unknown>[]) => void
 }
 
 /**
@@ -62,6 +63,47 @@ const TOOLS = [
           }
         },
         required: ['ids']
+      }
+    }
+  },
+  {
+    type: 'function' as const,
+    function: {
+      name: 'create_elements',
+      description: '在画布上创建 Excalidraw 元素。每次可以创建一个或多个元素。这是输出图形的唯一方式，必须通过此工具创建元素。',
+      parameters: {
+        type: 'object',
+        properties: {
+          elements: {
+            type: 'array',
+            description: '要创建的 Excalidraw 元素数组',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', description: '元素唯一ID，如 "rect-1"' },
+                type: { type: 'string', enum: ['rectangle', 'ellipse', 'diamond', 'text', 'arrow', 'line'], description: '元素类型' },
+                x: { type: 'number', description: 'X 坐标' },
+                y: { type: 'number', description: 'Y 坐标' },
+                width: { type: 'number', description: '宽度' },
+                height: { type: 'number', description: '高度' },
+                text: { type: 'string', description: '文本内容（text 类型必须有）' },
+                fontSize: { type: 'number', description: '字号，默认 20' },
+                fontFamily: { type: 'number', description: '字体：5=手写体(首选), 2=无衬线, 3=等宽' },
+                backgroundColor: { type: 'string', description: '背景色，如 "#a5d8ff"' },
+                strokeColor: { type: 'string', description: '边框色，如 "#1e1e1e"' },
+                fillStyle: { type: 'string', enum: ['solid', 'hachure', 'cross-hatch'], description: '填充样式' },
+                points: { type: 'array', items: { type: 'array', items: { type: 'number' } }, description: '箭头/线条的坐标点偏移数组' },
+                endArrowhead: { type: 'string', enum: ['arrow', 'triangle', 'bar', 'dot', 'diamond'], description: '箭头头部类型' },
+                boundElements: { type: 'array', description: '绑定元素，如 [{"type":"text","id":"t1"}]' },
+                containerId: { type: 'string', description: '容器 ID（形状内文字使用）' },
+                textAlign: { type: 'string', enum: ['left', 'center', 'right'], description: '文字对齐' },
+                verticalAlign: { type: 'string', enum: ['top', 'middle', 'bottom'], description: '垂直对齐' },
+              },
+              required: ['id', 'type', 'x', 'y', 'width', 'height']
+            }
+          }
+        },
+        required: ['elements']
       }
     }
   }
@@ -196,8 +238,8 @@ export async function streamChat(
     { role: 'user', content: contextualMessage },
   ]
 
-  // 递归处理，支持多轮工具调用
-  await processChat(messages, finalConfig, onChunk, onError, toolExecutor)
+  // 递归处理，支持多轮工具调用（复杂图表可能需要多轮创建）
+  await processChat(messages, finalConfig, onChunk, onError, toolExecutor, 20)
 }
 
 /**
@@ -209,13 +251,14 @@ async function processChat(
   onChunk: (content: string) => void,
   onError?: (error: Error) => void,
   toolExecutor?: ToolExecutor,
-  maxToolCalls = 3  // 最大工具调用次数，防止无限循环
+  maxToolCalls = 20
 ): Promise<void> {
   try {
     const requestBody: Record<string, unknown> = {
       model: config.model,
       messages,
       stream: true,
+      max_tokens: 16384,
     }
 
     // 如果有工具执行器，添加工具定义
@@ -325,13 +368,19 @@ async function processChat(
     // 如果有工具调用，执行工具并继续对话
     if (toolCalls.size > 0 && toolExecutor && maxToolCalls > 0) {
       const toolCallsArray = Array.from(toolCalls.values())
-      
+
       // 添加助手消息（包含工具调用）
       messages.push({
         role: 'assistant',
         content: fullContent,
         tool_calls: toolCallsArray
       })
+
+      // 统计写操作数量（create/delete 消耗预算，get 不消耗）
+      const writeOps = toolCallsArray.filter(tc =>
+        tc.function.name === 'create_elements' || tc.function.name === 'delete_elements'
+      ).length
+      const hasGetOps = toolCallsArray.some(tc => tc.function.name === 'get_canvas_elements')
 
       // 执行每个工具调用并添加结果
       for (const tc of toolCallsArray) {
@@ -344,10 +393,17 @@ async function processChat(
       }
 
       // 提示用户正在处理
-      onChunk('\n\n[正在分析画布内容...]\n\n')
+      if (writeOps > 0) {
+        onChunk('\n\n[正在创建图形元素...]\n\n')
+      } else if (hasGetOps) {
+        onChunk('\n\n[正在分析画布内容...]\n\n')
+      }
 
-      // 递归调用继续对话
-      await processChat(messages, config, onChunk, onError, toolExecutor, maxToolCalls - 1)
+      // 递归调用继续对话（只有写操作消耗预算）
+      const remainingBudget = writeOps > 0 ? maxToolCalls - writeOps : maxToolCalls
+      if (remainingBudget >= 0) {
+        await processChat(messages, config, onChunk, onError, toolExecutor, remainingBudget)
+      }
     }
   } catch (error) {
     onError?.(error instanceof Error ? error : new Error(String(error)))
@@ -389,15 +445,33 @@ function executeToolCall(toolCall: ToolCall, executor: ToolExecutor): string {
         }
         const result = executor.deleteElements(ids)
         if (result.deleted.length === 0) {
-          return JSON.stringify({ 
+          return JSON.stringify({
             message: '没有找到可删除的元素',
-            notFound: result.notFound 
+            notFound: result.notFound
           })
         }
         return JSON.stringify({
           message: `成功删除 ${result.deleted.length} 个元素`,
           deleted: result.deleted,
           notFound: result.notFound.length > 0 ? result.notFound : undefined
+        })
+      } catch (e) {
+        return JSON.stringify({ error: `参数解析失败: ${e}` })
+      }
+    }
+    case 'create_elements': {
+      try {
+        const parsed = JSON.parse(args)
+        const elements = parsed.elements as Record<string, unknown>[]
+        if (!Array.isArray(elements) || elements.length === 0) {
+          return JSON.stringify({ error: '请提供要创建的元素数组' })
+        }
+        if (executor.createElements) {
+          executor.createElements(elements)
+        }
+        return JSON.stringify({
+          message: `成功创建 ${elements.length} 个元素`,
+          count: elements.length
         })
       } catch (e) {
         return JSON.stringify({ error: `参数解析失败: ${e}` })
