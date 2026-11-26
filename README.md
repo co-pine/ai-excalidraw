@@ -156,3 +156,10 @@ bun run lint && bun run test && bun run build
 如果这个项目对你有帮助，欢迎请作者喝瓶水：
 
 <img src="./assets/donate.jpg" alt="赞赏码" width="200" />
+
+## 其他作品
+
+做自媒体必备工具：[一站式自媒体看板工作台](http://localhost:5173)
+
+<img width="1208" height="850" alt="松果看板首页" src="https://github.com/user-attachments/assets/2d1b0c64-80ca-470d-9c5a-59f08a3e6bbb" />
+
