@@ -159,7 +159,7 @@ bun run lint && bun run test && bun run build
 
 ## 其他作品
 
-做自媒体必备工具：[一站式自媒体看板工作台](http://localhost:5173)
+做自媒体必备工具：[一站式自媒体看板工作台](https://songguo.lzkz.top/)
 
 <img width="1208" height="850" alt="松果看板首页" src="https://github.com/user-attachments/assets/2d1b0c64-80ca-470d-9c5a-59f08a3e6bbb" />
 
