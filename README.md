@@ -3,10 +3,14 @@
 [![CI](https://github.com/co-pine/ai-excalidraw/actions/workflows/ci.yml/badge.svg)](https://github.com/co-pine/ai-excalidraw/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Bun](https://img.shields.io/badge/Bun-%E2%89%A51.0-fbf0df?logo=bun&logoColor=black)](https://bun.sh/)
+[![在线版 构图AI](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E7%89%88-%E6%9E%84%E5%9B%BEAI-0f766e)](https://draw.lzkz.top)
 
 用自然语言描述，让 AI 绘制手绘风格流程图、架构图、示意图。
 
 纯前端应用 · 浏览器直连 OpenAI 兼容 API · 数据保存在本地
+
+> [!TIP]
+> **不想折腾本地部署与 API Key？** 可以直接使用作者维护的在线版 **[构图AI（draw.lzkz.top）](https://draw.lzkz.top)**：免配置开箱即用，内置 12 种专业图类型规范（架构图 / 时序图 / 流程图 / ER 图 / 拓扑图等）、真实示例库与持续迭代的新版工作台。
 
 ---
 
@@ -29,6 +33,23 @@
 - 桌面端与移动端共用同一套绘图会话逻辑
 - 中英文界面；暗色模式跟随 Excalidraw 主题
 - 导入 / 导出本地备份（会话、画布、API 配置）
+
+---
+
+## 开源版 vs 在线版（构图AI）
+
+本仓库定位为**轻量自部署开源版**，适合希望自行托管、自带 API Key 或学习实现原理的开发者；如果你希望免配置直接用于日常工作出图，可以直接使用作者维护的在线托管版 **[构图AI](https://draw.lzkz.top)**：
+
+| 对比项 | 开源版（本仓库） | 在线版 · [构图AI](https://draw.lzkz.top) |
+|--------|------------------|----------------------------------------|
+| 使用方式 | 本地启动 / 自部署静态站 | 浏览器打开即用，免部署、免配 Key |
+| AI 模型接入 | 需自备 OpenAI 兼容 API Key | 服务端内置调优模型（登录可免费体验） |
+| 图类型规范 | 通用基座 Prompt | 内置 **12 种专业图类型技能**（架构/时序/ER/拓扑/状态机等） |
+| 模板与参考 | 空白画布起步 | 内置[真实示例库](https://draw.lzkz.top/examples)与 Prompt 指南，一键带入画布生成 |
+| 工作台体验 | 轻量极简编辑器 | 新版单层工作台、实时落笔进度/撤回、移动端抽屉与一键导出 |
+| 导出与开源引擎 | Excalidraw 引擎 · 本地存储 | Excalidraw 引擎 · 支持 PNG / SVG / `.excalidraw` 无损导出 |
+
+👉 立即体验：[开始画图](https://draw.lzkz.top/draw) · [浏览示例库](https://draw.lzkz.top/examples) · [查看 12 种绘图技能](https://draw.lzkz.top/skills)
 
 ---
 
@@ -153,7 +174,7 @@ bun run lint && bun run test && bun run build
 
 ## 支持作者
 
-如果这个项目对你有帮助，欢迎请作者喝瓶水：
+如果这个项目对你有帮助，欢迎点个 Star、试用在线版 **[构图AI](https://draw.lzkz.top)**，或请作者喝瓶水：
 
 <img src="./assets/donate.jpg" alt="赞赏码" width="200" />
 
