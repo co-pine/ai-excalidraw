@@ -1,5 +1,7 @@
 # AI Excalidraw
 
+**简体中文** | [English](./README.en.md)
+
 [![CI](https://github.com/co-pine/ai-excalidraw/actions/workflows/ci.yml/badge.svg)](https://github.com/co-pine/ai-excalidraw/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Bun](https://img.shields.io/badge/Bun-%E2%89%A51.0-fbf0df?logo=bun&logoColor=black)](https://bun.sh/)
