@@ -185,3 +185,7 @@ If you find this project helpful, feel free to leave a Star, try the hosted edit
 Essential tool for content creators: [All-in-One Creator Dashboard (松果看板)](https://songguo.lzkz.top/)
 
 <img width="1208" height="850" alt="Songguo Dashboard Homepage" src="https://github.com/user-attachments/assets/2d1b0c64-80ca-470d-9c5a-59f08a3e6bbb" />
+
+Free Online WeChat Official Account Formatting Tool: [Free WeChat Article Editor](https://songguo.lzkz.top/tools/wechat-formatter)
+
+<img width="1651" height="933" alt="Free Online WeChat Official Account Formatting Tool" src="https://github.com/user-attachments/assets/94c9c3d4-841a-4486-9757-4dba14ff110f" />
