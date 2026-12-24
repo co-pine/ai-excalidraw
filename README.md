@@ -186,3 +186,8 @@ bun run lint && bun run test && bun run build
 
 <img width="1208" height="850" alt="松果看板首页" src="https://github.com/user-attachments/assets/2d1b0c64-80ca-470d-9c5a-59f08a3e6bbb" />
 
+免费在线公众号排版编辑工具：[免费公众号排版编辑器](https://songguo.lzkz.top/tools/wechat-formatter)
+
+<img width="1651" height="933" alt="免费公众号排版编辑工具" src="https://github.com/user-attachments/assets/94c9c3d4-841a-4486-9757-4dba14ff110f" />
+
+
